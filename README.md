@@ -1,10 +1,10 @@
 # EV ADAS Dashboard
 
-An Advanced Driver Assistance System (ADAS) dashboard project for EVs, combining embedded firmware simulation with a real-time Python-based visualization dashboard.
+A real-time Electric Vehicle (EV) dashboard with integrated ADAS (Advanced Driver Assistance System) monitoring, built on an STM32F103C8T6 microcontroller and visualized through a live animated Python cockpit UI.
 
 ## Overview
 
-This project simulates and monitors ADAS-related parameters on an STM32F103C8T6 microcontroller, using PicSimLab for hardware simulation and a Python dashboard for live data visualization and monitoring.
+The STM32 Blue Pill (simulated via PICSimLab) streams live telemetry over UART, which the Python dashboard parses and renders as an animated, cockpit-style display — similar to a real EV instrument cluster combined with an ADAS overlay.
 
 ## Tech Stack
 
@@ -12,42 +12,68 @@ This project simulates and monitors ADAS-related parameters on an STM32F103C8T6 
 - **Firmware IDE:** STM32CubeIDE
 - **Configuration:** STM32CubeMX (`ev_dash.ioc`)
 - **Simulation:** PicSimLab
-- **Dashboard:** Python
-
-## Project Structure 
-## How to Run
-
-### 1. Firmware (STM32CubeIDE)
-1. Open STM32CubeIDE.
-2. Import this project via **File → Open Projects from File System**.
-3. Build the project.
-4. Flash to an STM32F103C8T6 board, or run it in **PicSimLab** for simulation.
-
-### 2. PicSimLab Simulation
-1. Open PicSimLab.
-2. Load the board configuration matching the STM32F103C8T6 setup.
-3. Load the compiled firmware binary from the `Debug/` or `Release/` build output.
-4. Run the simulation.
-
-### 3. Python Dashboard
-1. Navigate to the `python/` folder:
-```bash
-   cd python
-```
-2. Install any required dependencies (add a `requirements.txt` if not already present):
-```bash
-   pip install -r requirements.txt
-```
-3. Run the dashboard:
-```bash
-   python ev_dash.py
-```
+- **Dashboard:** Python (Matplotlib animated UI, PySerial for UART)
 
 ## Features
 
-- Real-time sensor/parameter monitoring via simulated STM32 hardware
-- Live dashboard visualization built in Python
-- Modular firmware structure using STM32 HAL drivers
+The dashboard displays six live panels:
+
+- **Speedometer** — animated dial (0–200 km/h) with color-coded zones (green/orange/red)
+- **Battery (SOC)** — state of charge bar, estimated range, and drive mode (ECO / NORMAL / SPORT)
+- **Speed History** — rolling trend graph of recent speed values
+- **EV Metrics Panel** — live torque, accelerator %, brake %, motor temperature, alarm level, and fault code
+- **ADAS Bird's-Eye View** — top-down view of the vehicle showing:
+  - Front obstacle distance and Time-To-Collision (TTC)
+  - Left/right Blind Spot Detection (BSD) with distance readouts
+  - Collision alert severity (color-coded)
+- **Alarm banner** — dashboard flashes on CRITICAL alarm state
+
+## Project Structure
+## How to Run
+
+### 1. Firmware (STM32CubeIDE)
+1. Open STM32CubeIDE → **File → Open Projects from File System** → select this repo.
+2. Build the project.
+3. Flash to a physical STM32F103C8T6 board, or load into **PicSimLab** for simulation.
+
+### 2. PicSimLab Simulation
+1. Open PicSimLab and load the STM32F103C8T6 board configuration.
+2. Load the compiled firmware binary.
+3. Run the simulation — it streams telemetry over a virtual/physical UART.
+
+### 3. Python Dashboard
+Install dependencies:
+```bash
+pip install -r requirements.txt
+```
+
+Run connected to real/simulated hardware:
+```bash
+python ev_dash.py --port COM3
+```
+
+Or run in standalone demo mode (no hardware required — generates simulated telemetry):
+```bash
+python ev_dash.py --demo
+```
+
+## Telemetry Protocol
+
+The STM32 sends two UART lines repeatedly, parsed by the dashboard:
+| Field | Meaning |
+|---|---|
+| SPD | Speed (km/h) |
+| SOC | State of charge (%) |
+| TRQ | Motor torque (Nm) |
+| TMP | Motor temperature (°C) |
+| RNG | Estimated range (km) |
+| ACC / BRK | Accelerator / brake pedal (%) |
+| F / L / R | Front / left / right obstacle distance (cm) |
+| TTC | Time-to-collision (s) |
+| COL | Collision alert level |
+| BSD | Blind-spot detection (left, right) |
+| ALM | Alarm severity (0=none, 3=critical) |
+| FLT | Fault code (hex) |
 
 ## Author
 
