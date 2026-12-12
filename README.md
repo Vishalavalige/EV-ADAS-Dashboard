@@ -1,4 +1,4 @@
-# EV ADAS Dashboard
+**Embedded Systems Internship Project | Emertxe Information Technologies**
 
 A real-time Electric Vehicle (EV) dashboard with integrated ADAS (Advanced Driver Assistance System) monitoring, built on an STM32F103C8T6 microcontroller and visualized through a live animated Python cockpit UI.
 
